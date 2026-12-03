@@ -689,5 +689,13 @@
     "pageCount": 368,
     "review": "big brother is always watching",
     "cover": "1984.jpeg"
+  },
+  {
+    "title": "The Anthropocene Reviewed",
+    "author": "John Green",
+    "rating": 4,
+    "pageCount": 295,
+    "review": "i give humanity 3 stars",
+    "cover": "anthropocene.jpeg"
   }
 ]
