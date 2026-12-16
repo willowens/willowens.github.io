@@ -697,5 +697,14 @@
     "pageCount": 295,
     "review": "i give humanity 3 stars",
     "cover": "anthropocene.jpeg"
+  },
+  {
+   "title": "From Darkness",
+   "author": "John James Drugan",
+   "rating": 4,
+   "pageCount": 521,
+   "review": "it is hard to put into words what it is like seeing someone who has spent a lifetime enthralled by novels, films, and the art of storytelling, write their own. john james has not only done that but has chosen to share it; and for that i am grateful",
+   "cover": "from-darkness.jpg"
+
   }
 ]
