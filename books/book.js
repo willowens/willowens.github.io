@@ -41,6 +41,17 @@ class BookCard extends HTMLElement{
 }
 customElements.define('book-card', BookCard);
 
+const VIEW = {
+  read: {
+    heading: "some books i've read",
+    subheading: 'and some thoughts',
+  },
+  tbr: {
+    heading: 'to be read',
+    subheading: 'books on the list',
+  },
+};
+
 function getSelectedFields(){
   return [...document.querySelectorAll('input[name="field"]:checked')]
     .map(input => input.value);
@@ -63,9 +74,9 @@ function sortBooks(books, sortField, sortOrder = 'asc'){
     let valB = b[sortField];
 
     let comparison = 0;
-    if (typeof valA === 'string') {
-      valA = valA ? valA.toLowerCase() : '';
-      valB = valB ? valB.toLowerCase() : '';
+    if (typeof valA === 'string' || typeof valB === 'string') {
+      valA = valA ? String(valA).toLowerCase() : '';
+      valB = valB ? String(valB).toLowerCase() : '';
       comparison = valA.localeCompare(valB);
     } else {
       comparison = (valA ?? 0) - (valB ?? 0);
@@ -75,27 +86,61 @@ function sortBooks(books, sortField, sortOrder = 'asc'){
   });
 }
 
-function filterBooks(books){
+function renderReadBooks(books){
+  const bookSection = document.querySelector('.books-section');
+  bookSection.classList.remove('is-list');
+  bookSection.replaceChildren();
+
+  for(const book of books){
+    bookSection.appendChild(new BookCard(book));
+  }
+}
+
+function renderTbrBooks(books){
+  const bookSection = document.querySelector('.books-section');
+  bookSection.classList.add('is-list');
+  bookSection.replaceChildren();
+
+  const list = document.createElement('div');
+  list.className = 'tbr-list';
+  list.setAttribute('role', 'list');
+  list.setAttribute('aria-label', 'To be read');
+
+  for(const book of books){
+    const row = document.createElement('div');
+    row.className = 'tbr-row';
+    row.setAttribute('role', 'listitem');
+    row.innerHTML = `
+      <span class="tbr-cell tbr-title">${book.title}</span>
+      <span class="tbr-cell tbr-author">${book.author}</span>
+    `;
+    list.appendChild(row);
+  }
+
+  bookSection.appendChild(list);
+}
+
+function filterBooks(books, view){
   const query = document.querySelector('.books-search').value.trim().toLowerCase();
   const fields = getSelectedFields();
   const sortField = document.querySelector('input[name="sort"]:checked').value;
   const sortOrder = document.querySelector('input[name="order"]:checked').value;
-  const bookSection = document.querySelector('.books-section');
 
   const matchedBooks = books.filter((book) => bookMatches(book, query, fields));
 
   const booksCount = document.querySelector('.books-count');
-    if (matchedBooks.length === books.length){
-      booksCount.textContent = `${books.length} books`;
-    } else {
-      booksCount.textContent = `${matchedBooks.length} of ${books.length} books`;
-    }
+  if (matchedBooks.length === books.length){
+    booksCount.textContent = `${books.length} books`;
+  } else {
+    booksCount.textContent = `${matchedBooks.length} of ${books.length} books`;
+  }
 
   const sortedBooks = sortBooks(matchedBooks, sortField, sortOrder);
 
-  bookSection.replaceChildren();
-  for(const book of sortedBooks){
-    bookSection.appendChild(new BookCard(book));
+  if (view === 'tbr') {
+    renderTbrBooks(sortedBooks);
+  } else {
+    renderReadBooks(sortedBooks);
   }
 }
 
@@ -110,20 +155,53 @@ function setupDropdownCloseHandler(){
   });
 }
 
+function setView(view, lists){
+  const heading = document.querySelector('.books-heading');
+  const subheading = document.querySelector('.books-subheading');
+  const viewBtn = document.querySelector('.books-view-btn');
+  const currentlyReading = document.querySelector('.currently-reading');
+  const copy = VIEW[view];
+
+  heading.textContent = copy.heading;
+  subheading.textContent = copy.subheading;
+  viewBtn.textContent = view === 'tbr' ? "books i've read" : 'tbr';
+  currentlyReading.classList.toggle('is-hidden', view !== 'read');
+
+  filterBooks(lists[view], view);
+}
+
 async function loadBooks(){
   setupDropdownCloseHandler();
 
-  const response = await fetch('./books.json');
-  if(!response.ok) throw new Error('Network response was not ok');
+  const [readResponse, tbrResponse] = await Promise.all([
+    fetch('./books.json'),
+    fetch('./tbr.json'),
+  ]);
 
-  const books = await response.json();
+  if(!readResponse.ok) throw new Error('Network response was not ok');
+  if(!tbrResponse.ok) throw new Error('Failed to load to-be-read list');
 
-  document.querySelector('.books-search').addEventListener('input', () => filterBooks(books));
-  document.querySelector('.books-fields-list').addEventListener('change', () => filterBooks(books));
-  document.querySelector('.books-sort-list').addEventListener('change', () => filterBooks(books));
-  document.querySelector('.books-order-list').addEventListener('change', () => filterBooks(books));
+  const lists = {
+    read: await readResponse.json(),
+    tbr: await tbrResponse.json(),
+  };
 
-  filterBooks(books);
+  let currentView = 'read';
+
+  const render = () => filterBooks(lists[currentView], currentView);
+
+  document.querySelector('.books-search').addEventListener('input', render);
+  document.querySelector('.books-fields-list').addEventListener('change', render);
+  document.querySelector('.books-sort-list').addEventListener('change', render);
+  document.querySelector('.books-order-list').addEventListener('change', render);
+
+  document.querySelector('.books-view-btn').addEventListener('click', () => {
+    currentView = currentView === 'read' ? 'tbr' : 'read';
+    document.querySelector('.books-search').value = '';
+    setView(currentView, lists);
+  });
+
+  setView(currentView, lists);
 }
 
 loadBooks().catch((error) => console.error('Fetch error:', error));

@@ -1,3 +1,50 @@
+.header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-top: 0.2rem;
+}
+
+.currently-reading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    animation: rise 0.55s ease 0.04s both;
+}
+
+.currently-reading.is-hidden {
+    display: none;
+}
+
+.currently-reading-label {
+    color: var(--link);
+    margin-bottom: 0.25rem;
+    opacity: 0.9;
+}
+
+.currently-reading-title {
+    color: var(--ink);
+    max-width: 16rem;
+}
+
+.currently-reading-author {
+    color: var(--link);
+    margin-top: 0.15rem;
+    max-width: 16rem;
+}
+
+@media (max-width: 768px) {
+    .header-right,
+    .currently-reading {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
 .books-filter {
     display: flex;
     flex-wrap: wrap;
@@ -110,8 +157,37 @@
     accent-color: seagreen;
 }
 
-.books-count {
+.books-filter-meta {
     margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+}
+
+.books-view-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    color: var(--link);
+    text-decoration: none;
+    background: var(--bg);
+    border: none;
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.books-view-btn:hover {
+    color: var(--link-hover);
+    border-bottom-color: var(--link-hover);
+}
+
+.books-count {
     font-size: 0.9rem;
     color: var(--ink);
     user-select: none;
@@ -138,6 +214,52 @@
     padding: 1.5rem;
     width: 100%;
     box-sizing: border-box;
+}
+
+.books-section.is-list {
+    display: block;
+    padding: 0.75rem 1.5rem 2rem;
+}
+
+.tbr-list {
+    width: 100%;
+    font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+}
+
+.tbr-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.7rem 0.85rem;
+    color: var(--ink);
+}
+
+.tbr-row:nth-child(even) {
+    background: rgba(46, 139, 87, 0.1);
+    color: var(--link);
+}
+
+.tbr-cell {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .tbr-row {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+        padding: 0.85rem;
+    }
+
+    .tbr-author {
+        font-size: 0.9rem;
+        opacity: 0.85;
+    }
+
+    .tbr-author::before {
+        content: "by ";
+    }
 }
 
 .book-card {

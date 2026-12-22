@@ -10,13 +10,24 @@
 </head>
 <body>
     <header class="page-header">
-        <nav class="page-nav">
-            <a href="/">/home</a>
-            <a href="/projects">/projects</a>
-            <a href="/chess">/chess</a>
-        </nav>
-        <h1>some books i've read</h1>
-        <h3>and some thoughts</h3>
+        <div class="header-main">
+            <div class="header-left">
+                <nav class="page-nav">
+                    <a href="/">/home</a>
+                    <a href="/projects">/projects</a>
+                    <a href="/chess">/chess</a>
+                </nav>
+                <h1 class="books-heading">some books i've read</h1>
+                <h3 class="books-subheading">and some thoughts</h3>
+            </div>
+            <div class="header-right">
+                <div class="currently-reading">
+                    <div class="currently-reading-label">currently reading</div>
+                    <div class="currently-reading-title">Hard Rain Falling</div>
+                    <div class="currently-reading-author">by Don Carpenter</div>
+                </div>
+            </div>
+        </div>
     </header>
     <div class="books-filter">
         <label class="books-search-label" for="books-search">search</label>
@@ -49,7 +60,10 @@
                 <label><input type="radio" name="order" value="desc"> descending</label>
             </fieldset>
         </details>
-        <span class="books-count"></span>
+        <div class="books-filter-meta">
+            <button type="button" class="books-view-btn">tbr</button>
+            <span class="books-count"></span>
+        </div>
     </div>
     <div class="books-section"></div>
 </body>
