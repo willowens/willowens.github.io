@@ -43,7 +43,7 @@ customElements.define('book-card', BookCard);
 
 const VIEW = {
   read: {
-    heading: "some books i've read",
+    heading: "books i've read",
     subheading: 'and some thoughts',
   },
   tbr: {
